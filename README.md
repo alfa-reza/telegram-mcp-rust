@@ -1,43 +1,42 @@
 # telegram-mcp-rs
 
-Connect AI agents and LLMs to a **Telegram Bot** (`@BotFather`) via the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction).
+[![Built in Rust](https://img.shields.io/badge/Built%20in-Rust-orange?logo=rust)](https://www.rust-lang.org/)
+[![License](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
 
-Built in Rust using [`rmcp`](https://github.com/modelcontextprotocol/rust-sdk) and the official [Telegram Bot API](https://core.telegram.org/bots/api) over HTTPS (with OpenClaw / Hermes-style `TELEGRAM_BOT_TOKEN` + `TELEGRAM_ALLOWED_USERS` allowlisting).
+MCP server for the [Telegram Bot API](https://core.telegram.org/bots/api) built with [`rmcp`](https://github.com/modelcontextprotocol/rust-sdk) over HTTPS.
 
-License: [Apache-2.0](LICENSE)
+## Install
 
-## Setup
-
-### 1. Create a Bot with @BotFather
-
-1. Open [@BotFather](https://t.me/BotFather) in Telegram and run `/newbot`.
-2. Copy the bot token (`<bot_id>:<secret>`).
-3. Send `/start` to your new bot from your Telegram account (bots cannot initiate private chats until a user messages them first).
-4. Optional for groups: disable Group Privacy in `@BotFather` (`/mybots` → Bot Settings → Group Privacy → Turn off) or promote the bot to group admin so it sees group messages.
-
-### 2. Build
+**Linux / macOS:**
 
 ```bash
-cargo build --release
+curl -fsSL https://raw.githubusercontent.com/alfa-reza/telegram-mcp-rust/main/install.sh | sh
 ```
 
-The binary is at `target/release/telegram-mcp-rs`.
+**Windows (PowerShell):**
 
-### 3. Verify Token
+```powershell
+irm https://raw.githubusercontent.com/alfa-reza/telegram-mcp-rust/main/install.ps1 | iex
+```
+
+## Quick Start
+
+1. Create a bot via [@BotFather](https://t.me/BotFather) (`/newbot`) and send `/start` to your bot in Telegram.
+   *(Optional for groups: disable Group Privacy in `/mybots` or make the bot a group admin.)*
+2. Get your numeric Telegram user ID for `TELEGRAM_ALLOWED_USERS` by sending `/start` to [@userinfobot](https://t.me/userinfobot) (or [@getmyidbot](https://t.me/getmyidbot) / [@RawDataBot](https://t.me/RawDataBot)).
+3. Verify your token:
 
 ```bash
-TELEGRAM_BOT_TOKEN="123456:ABC..." \
-TELEGRAM_ALLOWED_USERS="123456789" \
-./target/release/telegram-mcp-rs whoami
+TELEGRAM_BOT_TOKEN="123456:ABC..." TELEGRAM_ALLOWED_USERS="123456789" telegram-mcp-rs whoami
 ```
 
-## MCP Client Configuration
+4. Add to your MCP client config:
 
 ```json
 {
   "mcpServers": {
     "telegram": {
-      "command": "/path/to/telegram-mcp-rs",
+      "command": "telegram-mcp-rs",
       "args": ["start"],
       "env": {
         "TELEGRAM_BOT_TOKEN": "<your_botfather_token>",
@@ -48,18 +47,18 @@ TELEGRAM_ALLOWED_USERS="123456789" \
 }
 ```
 
-### Environment Variables
+## Environment Variables
 
 | Variable | Required | Description |
 | --- | --- | --- |
 | `TELEGRAM_BOT_TOKEN` | Yes | Bot token from `@BotFather` (also checks `BOT_TOKEN`). |
-| `TELEGRAM_ALLOWED_USERS` | Recommended | Comma-separated numeric Telegram user IDs allowed in `get_updates`. If a single ID is set, it also acts as the default `chat_id`. |
-| `TELEGRAM_DEFAULT_CHAT_ID` | No | Default `chat_id` (or `@username`) when `chat_id` is omitted in tool calls. |
-| `TELEGRAM_API_BASE` | No | Custom Bot API server base URL (defaults to `https://api.telegram.org`). |
+| `TELEGRAM_ALLOWED_USERS` | Recommended | Comma-separated numeric user IDs allowed in `get_updates`. A single ID also acts as the default `chat_id`. |
+| `TELEGRAM_DEFAULT_CHAT_ID` | No | Default `chat_id` (or `@username`) when `chat_id` is omitted. |
+| `TELEGRAM_API_BASE` | No | Custom Bot API base URL (defaults to `https://api.telegram.org`). |
 
 ## Available Tools
 
-Run `telegram-mcp-rs tools` to inspect all tools and schemas:
+Run `telegram-mcp-rs tools` to inspect full schemas:
 
 - `get_me` — Bot identity and capabilities (`getMe`)
 - `get_updates` — Poll incoming messages and callback queries (`getUpdates`, filtered by `TELEGRAM_ALLOWED_USERS`)
@@ -71,3 +70,11 @@ Run `telegram-mcp-rs tools` to inspect all tools and schemas:
 - `send_chat_action` — Show typing/upload status indicators (`sendChatAction`)
 - `download_file` — Download media/documents by `file_id` (`getFile`) to `$XDG_STATE_HOME/telegram-mcp-rs/downloads`
 - `answer_callback_query` — Acknowledge inline keyboard button presses (`answerCallbackQuery`)
+
+## Build from Source
+
+```bash
+cargo build --release
+```
+
+The binary is at `target/release/telegram-mcp-rs`.
